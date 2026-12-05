@@ -1,5 +1,5 @@
 import "server-only";
-import { GoogleGenAI, ApiError as GenAIApiError, type Part, type Content } from "@google/genai";
+import { GoogleGenAI, ApiError as GenAIApiError, ThinkingLevel, type Part, type Content } from "@google/genai";
 import { z, type ZodType } from "zod";
 import { serverEnv, isAiConfigured } from "@/lib/server-env";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -12,7 +12,9 @@ export type AIFeature =
   | "study_plan"
   | "vocabulary_assistant"
   | "grammar_tutor"
-  | "personal_tutor";
+  | "personal_tutor"
+  | "atlas_voice"
+  | "atlas_tts";
 
 export type PromptKey =
   | "writing_evaluator"
@@ -21,7 +23,8 @@ export type PromptKey =
   | "study_plan_generator"
   | "vocabulary_assistant"
   | "grammar_tutor"
-  | "personal_tutor";
+  | "personal_tutor"
+  | "atlas_voice";
 
 export class AIUnavailableError extends Error {
   constructor(message = "AI features are not configured. Add GEMINI_API_KEY to the server environment.") {
@@ -93,8 +96,9 @@ function isRetryable(err: unknown): boolean {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function logUsage(entry: {
+export async function logUsage(entry: {
   userId: string | null;
+  provider?: "gemini" | "elevenlabs";
   feature: AIFeature;
   model: string;
   status: "success" | "error";
@@ -109,7 +113,7 @@ async function logUsage(entry: {
     await createAdminClient().from("ai_usage_logs").insert({
       user_id: entry.userId,
       feature: entry.feature,
-      provider: "gemini",
+      provider: entry.provider ?? "gemini",
       model: entry.model,
       status: entry.status,
       prompt_tokens: entry.promptTokens ?? 0,
@@ -141,6 +145,13 @@ export interface GenerateJsonOptions<T> {
   maxOutputTokens?: number;
   timeoutMs?: number;
   retries?: number;
+  /** Lower thinking for latency-sensitive features (live voice). Dropped if the model rejects it. */
+  thinking?: "low";
+}
+
+/** The model rejected the thinking configuration (some models don't support every level). */
+function isThinkingConfigError(err: unknown): boolean {
+  return err instanceof GenAIApiError && err.status === 400 && /thinking/i.test(err.message);
 }
 
 /**
@@ -156,6 +167,7 @@ export async function generateJson<T>(opts: GenerateJsonOptions<T>): Promise<T> 
   const started = Date.now();
   let lastError: unknown;
   let usage: { prompt?: number; completion?: number; total?: number } = {};
+  let thinking = opts.thinking;
 
   for (let attempt = 1; attempt <= retries + 1; attempt++) {
     const controller = new AbortController();
@@ -170,6 +182,7 @@ export async function generateJson<T>(opts: GenerateJsonOptions<T>): Promise<T> 
           responseJsonSchema: toResponseSchema(opts.schema),
           temperature: opts.temperature ?? cfg.temperature,
           maxOutputTokens: opts.maxOutputTokens ?? cfg.maxOutputTokens,
+          ...(thinking ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
           abortSignal: controller.signal,
         },
       });
@@ -195,6 +208,11 @@ export async function generateJson<T>(opts: GenerateJsonOptions<T>): Promise<T> 
       return parsed;
     } catch (err) {
       lastError = controller.signal.aborted ? new Error("AI request timeout") : err;
+      if (thinking && isThinkingConfigError(lastError)) {
+        thinking = undefined;
+        attempt--; // retry once without it; doesn't use up a retry
+        continue;
+      }
       if (attempt > retries || !isRetryable(lastError)) break;
       await sleep(600 * 2 ** (attempt - 1) + Math.random() * 300);
     } finally {

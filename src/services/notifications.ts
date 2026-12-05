@@ -9,7 +9,8 @@ export type NotificationType =
   | "achievement"
   | "streak"
   | "announcement"
-  | "system";
+  | "system"
+  | "community";
 
 const PREFERENCE_FOR: Partial<Record<NotificationType, string>> = {
   daily_reminder: "daily_reminder",

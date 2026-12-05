@@ -63,7 +63,8 @@ export async function finalizeSpeakingSession(sessionId: string): Promise<"evalu
       inputs.push(input);
     }
 
-    const result = await evaluateSpeaking({ userId: session.user_id, recordings: inputs, detailed: PLANS[plan].limits.detailedFeedback });
+    const singlePart = session.mode === "full" ? undefined : (Number(String(session.mode).slice(-1)) as 1 | 2 | 3);
+    const result = await evaluateSpeaking({ userId: session.user_id, recordings: inputs, detailed: PLANS[plan].limits.detailedFeedback, singlePart });
     const { evaluation, bands, overall, audioAnalysed } = result;
     const limitations = [evaluation.limitations, audioAnalysed ? "" : "Audio could not be analysed, so pronunciation was judged from the transcript only."].filter(Boolean).join(" ");
     const { error } = await admin.from("speaking_evaluations").upsert(

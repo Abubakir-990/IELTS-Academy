@@ -8,6 +8,9 @@ export const serverEnv = {
   aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS || 60_000),
   superAdminEmail: (process.env.SUPER_ADMIN_EMAIL || "").toLowerCase(),
   cronSecret: process.env.CRON_SECRET || "",
+  elevenLabsApiKey: process.env.ELEVENLABS_API_KEY || "",
+  /** eleven_v4_turbo speaks English, Uzbek and Russian with low latency. */
+  elevenLabsModel: process.env.ELEVENLABS_MODEL || "eleven_v4_turbo",
 };
 
 export function isServiceRoleConfigured(): boolean {
@@ -16,4 +19,9 @@ export function isServiceRoleConfigured(): boolean {
 
 export function isAiConfigured(): boolean {
   return Boolean(serverEnv.geminiApiKey);
+}
+
+/** Spoken replies for Atlas Speak (text replies still work without it). */
+export function isVoiceConfigured(): boolean {
+  return Boolean(serverEnv.elevenLabsApiKey);
 }

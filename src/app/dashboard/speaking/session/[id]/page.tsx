@@ -92,9 +92,10 @@ export default async function SpeakingSessionPage({ params }: PageProps<"/dashbo
         <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <Card className="p-5">
-              <p className="text-sm text-muted-foreground">Estimated band</p>
+              <p className="text-sm text-muted-foreground">{session.mode === "full" ? "Estimated band" : `Band for Part ${session.mode.slice(-1)}`}</p>
               <p className="mt-1 text-4xl font-semibold tabular-nums">{formatBand(Number(evaluation.overall_band))}</p>
               <Badge variant="warning" className="mt-2">Unofficial AI estimate</Badge>
+              {session.mode !== "full" && <p className="mt-2 text-xs text-muted-foreground">Based on this part only. A full test gives a more reliable estimate.</p>}
             </Card>
             {CRITERIA.map((c) => (
               <Card key={c.key} className="p-5">

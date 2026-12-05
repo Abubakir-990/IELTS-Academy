@@ -43,6 +43,7 @@ This guide takes a fresh checkout to a production deployment. It takes about 30 
 | `SUPABASE_SECRET_KEY` | secret/service_role key | **no — server only** |
 | `GEMINI_API_KEY` | Google AI Studio key | **no — server only** |
 | `GEMINI_MODEL` | optional, default `gemini-3.8-flash` | no |
+| `ELEVENLABS_API_KEY` | ElevenLabs key with Text-to-Speech permission (Atlas Speak voices) | **no — server only** |
 | `SUPER_ADMIN_EMAIL` | email of the first admin account | no |
 | `CRON_SECRET` | random string, e.g. `openssl rand -hex 32` | no |
 | `NEXT_PUBLIC_GOOGLE_AUTH_ENABLED` | `true` only if Google is configured | yes |
@@ -74,6 +75,12 @@ This guide takes a fresh checkout to a production deployment. It takes about 30 
 - [ ] A speaking session records audio. This needs HTTPS and microphone permission.
 - [ ] **Admin → Overview** shows no "configuration incomplete" warning.
 - [ ] Response headers include `Content-Security-Policy` and `Strict-Transport-Security`.
+
+## AI usage limits
+
+The Gemini API **free tier** allows only a small number of requests per day per model (20 for `gemini-3.8-flash` at the time of writing), and that limit is shared by every learner and every AI feature. For real users, enable billing for the Google AI Studio project (pay-as-you-go), or the AI features will start failing once the daily free requests are used up. Errors appear in **Admin → AI → Request log**.
+
+Atlas Speak also uses ElevenLabs characters for every spoken reply. Per-plan daily turn limits are in `src/config/plans.ts` (`atlasVoiceTurnsPerDay`).
 
 ## Email verification
 

@@ -92,3 +92,17 @@ export const grammarHelpSchema = z.object({
   examples: z.array(z.string().max(300)).max(4),
 });
 export type GrammarHelp = z.infer<typeof grammarHelpSchema>;
+
+/** Atlas Speak: one spoken exchange (transcribe the learner, reply in persona). */
+export const atlasVoiceSchema = z.object({
+  /** What the learner said, verbatim (empty when they typed or said nothing). */
+  transcript: z.string().max(4000),
+  learner_language: z.enum(["en", "uz", "ru", "mixed", "other", "none"]),
+  /** Spoken reply: plain sentences, no Markdown, lists or emoji. */
+  reply: z.string().min(1).max(900),
+  /** At most two corrections of the learner's English (empty if none or not in this persona's style). */
+  corrections: z.array(z.object({ said: z.string().min(1).max(200), better: z.string().min(1).max(200), why: z.string().max(240) })).max(2),
+  /** A short English sentence the learner could say next, to help them answer. */
+  hint: z.string().max(200),
+});
+export type AtlasVoiceTurn = z.infer<typeof atlasVoiceSchema>;

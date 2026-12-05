@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/dashboard", "/dashboard/progress", "/admin", "/admin/users", "/onboarding", "/exam/00000000-0000-0000-0000-000000000000"]) {
+for (const path of ["/dashboard", "/dashboard/progress", "/dashboard/community", "/dashboard/community/new", "/dashboard/ai-tutor/speak", "/admin", "/admin/users", "/admin/community", "/onboarding", "/exam/00000000-0000-0000-0000-000000000000"]) {
   test(`${path} is not reachable without a session`, async ({ page }) => {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
@@ -42,6 +42,7 @@ test("verify-email takes a code and validates it", async ({ page }) => {
 test("API routes reject anonymous requests", async ({ request }) => {
   expect((await request.post("/api/tutor/chat", { data: { message: "hi" } })).status()).toBe(401);
   expect((await request.post("/api/attempts", { data: {} })).status()).toBe(401);
+  expect((await request.post("/api/atlas/voice", { multipart: { persona: "street", language: "uz", text: "salom" } })).status()).toBe(401);
   expect((await request.get("/api/cron/daily-reminders")).status()).toBe(401);
   expect((await request.get("/api/cron/daily-reminders", { headers: { authorization: "Bearer wrong" } })).status()).toBe(401);
 });

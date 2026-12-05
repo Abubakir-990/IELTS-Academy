@@ -20,6 +20,11 @@ const STATUS: Record<string, { label: string; variant: "neutral" | "warning" | "
   failed: { label: "Evaluation failed", variant: "danger" },
 };
 const MODE: Record<string, string> = { full: "Full test", part1: "Part 1", part2: "Part 2", part3: "Part 3" };
+const PART_CARDS = [
+  { n: 1, name: "Introduction", time: "4–5 min", icon: MessagesSquare, accent: "from-sky-500 to-indigo-500", description: "Five short questions about familiar topics like home, work, study and hobbies." },
+  { n: 2, name: "Long turn", time: "3–4 min", icon: Presentation, accent: "from-fuchsia-500 to-rose-500", description: "A cue card, one minute to prepare, then speak for up to two minutes." },
+  { n: 3, name: "Discussion", time: "4–5 min", icon: Sparkles, accent: "from-amber-500 to-orange-600", description: "Abstract questions with follow-ups based on what you say." },
+] as const;
 
 export default async function SpeakingPage() {
   const viewer = await requireOnboardedViewer();
@@ -67,41 +72,52 @@ export default async function SpeakingPage() {
         <StartSpeakingButton mode="full" label="Start full test" size="lg" disabled={out} />
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="flex flex-col p-5">
-          <MessagesSquare className="size-5 text-primary" />
-          <h3 className="mt-2 font-semibold">Part 1 · Introduction</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Five short questions about familiar topics.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {part1.slice(0, 10).map((t) => (
-              <StartSpeakingButton key={t.id} mode="part1" topicId={t.id} label={t.topic} size="sm" variant="secondary" disabled={out} />
-            ))}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold">Practise one part — get a band for it</h2>
+            <p className="text-sm text-muted-foreground">Short on time? Do just Part 1, 2 or 3 and get an estimated band for that part with full feedback.</p>
           </div>
-        </Card>
-        <Card className="flex flex-col p-5">
-          <Presentation className="size-5 text-primary" />
-          <h3 className="mt-2 font-semibold">Part 2 · Long turn</h3>
-          <p className="mt-1 text-sm text-muted-foreground">A cue card, one minute to prepare, then speak for up to two minutes.</p>
-          <ul className="mt-4 space-y-2">
-            {part2.map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
-                <span>{(t.cue_card as { task?: string } | null)?.task ?? t.topic}</span>
-                <StartSpeakingButton mode="part2" topicId={t.id} label="Start" size="sm" variant="ghost" disabled={out} />
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card className="flex flex-col p-5">
-          <Sparkles className="size-5 text-primary" />
-          <h3 className="mt-2 font-semibold">Part 3 · Discussion</h3>
-          <p className="mt-1 text-sm text-muted-foreground">Abstract questions with follow-ups based on what you say.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {part3.map((t) => (
-              <StartSpeakingButton key={t.id} mode="part3" topicId={t.id} label={t.topic} size="sm" variant="secondary" disabled={out} />
-            ))}
-          </div>
-        </Card>
-      </div>
+          <Badge variant="neutral">{Math.max(0, limit - used)} of {limit} evaluations left today</Badge>
+        </div>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {PART_CARDS.map((part) => {
+            const topics = part.n === 1 ? part1 : part.n === 2 ? part2 : part3;
+            const Icon = part.icon;
+            return (
+              <Card key={part.n} className="relative flex flex-col overflow-hidden p-5">
+                <span aria-hidden className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${part.accent}`} />
+                <div className="flex items-start justify-between gap-3">
+                  <span className={`flex size-10 items-center justify-center rounded-xl bg-gradient-to-br text-white ${part.accent}`}><Icon className="size-5" /></span>
+                  <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{part.time}</span>
+                </div>
+                <h3 className="mt-3 font-semibold">Part {part.n} · {part.name}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{part.description}</p>
+                <StartSpeakingButton mode={`part${part.n}` as "part1" | "part2" | "part3"} label="Random topic · get my band" className="mt-4 w-full" disabled={out || topics.length === 0} />
+                <details className="group mt-3">
+                  <summary className="cursor-pointer list-none text-sm font-medium text-primary hover:underline">Or choose a topic ({topics.length})</summary>
+                  {part.n === 2 ? (
+                    <ul className="mt-3 space-y-2">
+                      {topics.map((t) => (
+                        <li key={t.id} className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm">
+                          <span>{(t.cue_card as { task?: string } | null)?.task ?? t.topic}</span>
+                          <StartSpeakingButton mode="part2" topicId={t.id} label="Start" size="sm" variant="ghost" disabled={out} />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {topics.map((t) => (
+                        <StartSpeakingButton key={t.id} mode={`part${part.n}` as "part1" | "part3"} topicId={t.id} label={t.topic} size="sm" variant="secondary" disabled={out} />
+                      ))}
+                    </div>
+                  )}
+                </details>
+              </Card>
+            );
+          })}
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Your sessions</h2>

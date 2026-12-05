@@ -84,6 +84,8 @@ export async function evaluateSpeaking(params: {
   userId: string;
   recordings: SpeakingRecordingInput[];
   detailed: boolean;
+  /** Set when the learner practised a single part rather than the full test. */
+  singlePart?: 1 | 2 | 3;
 }): Promise<SpeakingResult> {
   const system = await getSystemPrompt("speaking_evaluator", DEFAULT_PROMPTS.speaking_evaluator);
   const audioIncluded = params.recordings.filter((r) => r.audio).length;
@@ -96,6 +98,9 @@ export async function evaluateSpeaking(params: {
         `Audio clips attached: ${audioIncluded} of ${params.recordings.length} answers (in order, matching the numbered answers that have audio).`,
         audioIncluded === 0 ? "No audio is available: pronunciation can only be inferred from transcription quality — state this limitation." : "",
         params.detailed ? "Give detailed feedback." : "Keep feedback concise.",
+        params.singlePart
+          ? `This was a single-part practice (Part ${params.singlePart} only). Estimate bands from this part alone, judge it against what that part demands (Part 1: short natural answers; Part 2: a sustained, organised long turn; Part 3: developed, abstract discussion), and state in "limitations" that a one-part estimate is less reliable than a full test.`
+          : "",
         untrusted("transcript", transcript),
       ]
         .filter(Boolean)

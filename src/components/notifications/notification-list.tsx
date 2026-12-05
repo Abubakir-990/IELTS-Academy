@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
-import { Award, Bell, CalendarCheck, CheckCheck, FileText, Flame, Megaphone, Sparkles, Trash2, type LucideIcon } from "lucide-react";
+import { Award, Bell, CalendarCheck, CheckCheck, FileText, Flame, Megaphone, MessagesSquare, Sparkles, Trash2, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { deleteNotification, markNotificationsRead } from "@/features/notifications/actions";
 import { formatRelative } from "@/lib/utils/format";
@@ -27,6 +27,7 @@ const ICONS: Record<string, LucideIcon> = {
   achievement: Award,
   streak: Flame,
   announcement: Megaphone,
+  community: MessagesSquare,
 };
 
 type Action = { kind: "read"; ids: string[] | "all" } | { kind: "delete"; id: string };

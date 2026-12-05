@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ArrowUp, Bot, MessageSquarePlus, PanelLeft, Pencil, Square, Trash2 } from "lucide-react";
+import { ArrowUp, AudioLines, Bot, MessageSquarePlus, PanelLeft, Pencil, Square, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Markdown } from "@/components/ui/markdown";
 import { NativeSelect } from "@/components/ui/form-controls";
@@ -192,7 +192,13 @@ export function TutorChat({
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className="hidden text-xs text-muted-foreground sm:inline">{remaining}/{quota.limit} messages left today</span>
+            <Link
+              href="/dashboard/ai-tutor/speak"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-gradient-to-r from-fuchsia-600 via-rose-500 to-orange-500 px-3 text-xs font-semibold text-white shadow-sm transition hover:opacity-90"
+            >
+              <AudioLines className="size-3.5" /> Speak with Atlas
+            </Link>
+            <span className="hidden text-xs text-muted-foreground lg:inline">{remaining}/{quota.limit} messages left today</span>
             <NativeSelect value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label="Reply language" className="h-8 w-auto text-sm">
               <option value="en">English</option>
               <option value="uz">O&apos;zbekcha</option>

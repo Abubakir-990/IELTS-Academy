@@ -7,6 +7,8 @@ IELTS Academy is a web platform for IELTS Academic and General Training preparat
 - Listening, Reading, Writing and Speaking practice.
 - Full mock exams.
 - AI feedback, unofficial band estimates and an AI tutor (Atlas) in English, Uzbek and Russian.
+- Atlas Speak: voice conversations with seven tutor personalities (ElevenLabs voices) that start in Uzbek or Russian and move the learner into English.
+- A community where learners share exam stories, tips and questions, with reporting and moderation.
 - Vocabulary (spaced repetition) and grammar lessons.
 - Personal study plans, progress analytics and gamification.
 - An admin panel.

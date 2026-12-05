@@ -253,7 +253,7 @@ export const aiSettingsSchema = z.object({
   maxOutputTokens: z.coerce.number().int().min(256).max(32768),
 });
 
-export const PROMPT_KEYS = ["writing_evaluator", "speaking_examiner", "speaking_evaluator", "study_plan_generator", "vocabulary_assistant", "grammar_tutor", "personal_tutor"] as const;
+export const PROMPT_KEYS = ["writing_evaluator", "speaking_examiner", "speaking_evaluator", "study_plan_generator", "vocabulary_assistant", "grammar_tutor", "personal_tutor", "atlas_voice"] as const;
 export const promptOverrideSchema = z.object({
   key: z.enum(PROMPT_KEYS),
   systemPrompt: z.string().trim().min(20).max(12000),

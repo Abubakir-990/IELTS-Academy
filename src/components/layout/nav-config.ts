@@ -20,6 +20,9 @@ import {
   Sparkles,
   Inbox,
   ScrollText,
+  MessagesSquare,
+  AudioLines,
+  ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
 
@@ -50,9 +53,14 @@ export const NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
     title: "Learn",
     items: [
       { href: "/dashboard/ai-tutor", label: "Atlas AI tutor", icon: Bot },
+      { href: "/dashboard/ai-tutor/speak", label: "Atlas Speak", icon: AudioLines },
       { href: "/dashboard/vocabulary", label: "Vocabulary", icon: Languages },
       { href: "/dashboard/grammar", label: "Grammar", icon: GraduationCap },
     ],
+  },
+  {
+    title: "Community",
+    items: [{ href: "/dashboard/community", label: "Community", icon: MessagesSquare }],
   },
   {
     title: "Progress",
@@ -80,6 +88,7 @@ export const ADMIN_NAV_SECTIONS: { title?: string; items: NavItem[] }[] = [
       { href: "/admin/tests", label: "Tests", icon: FileStack },
       { href: "/admin/content", label: "Content", icon: Library },
       { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
+      { href: "/admin/community", label: "Community", icon: ShieldAlert },
     ],
   },
   {
@@ -101,5 +110,7 @@ export const ADMIN_MOBILE_TABS: NavItem[] = [
 
 export function isActive(pathname: string, href: string): boolean {
   if (href === "/dashboard" || href === "/admin") return pathname === href;
+  // Atlas Speak has its own nav item, so the text tutor isn't highlighted there.
+  if (href === "/dashboard/ai-tutor" && pathname.startsWith("/dashboard/ai-tutor/speak")) return false;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

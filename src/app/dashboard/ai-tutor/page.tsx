@@ -14,7 +14,7 @@ export default async function AiTutorPage({ searchParams }: PageProps<"/dashboar
   const requested = typeof sp.c === "string" && z.string().uuid().safeParse(sp.c).success ? sp.c : null;
   const supabase = await createClient();
   const [{ data: conversations }, { data: prefs }, used] = await Promise.all([
-    supabase.from("tutor_conversations").select("id, title, updated_at").eq("user_id", viewer.user.id).order("updated_at", { ascending: false }).limit(50),
+    supabase.from("tutor_conversations").select("id, title, updated_at").eq("user_id", viewer.user.id).eq("mode", "chat").order("updated_at", { ascending: false }).limit(50),
     supabase.from("user_preferences").select("tutor_language").eq("user_id", viewer.user.id).maybeSingle(),
     usageFor(viewer.user.id, "tutor"),
   ]);

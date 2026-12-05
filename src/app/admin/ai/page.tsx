@@ -15,7 +15,7 @@ import { formatRelative } from "@/lib/utils/format";
 
 export const metadata: Metadata = { title: "AI" };
 
-const FEATURES = ["writing_evaluation", "speaking_examiner", "speaking_evaluation", "speaking_transcription", "study_plan", "vocabulary_assistant", "grammar_tutor", "personal_tutor"] as const;
+const FEATURES = ["writing_evaluation", "speaking_examiner", "speaking_evaluation", "speaking_transcription", "study_plan", "vocabulary_assistant", "grammar_tutor", "personal_tutor", "atlas_voice", "atlas_tts"] as const;
 
 function daysAgoIso(days: number): string {
   return new Date(Date.now() - days * 86_400_000).toISOString();

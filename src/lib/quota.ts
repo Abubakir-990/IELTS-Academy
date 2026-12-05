@@ -4,7 +4,7 @@ import { PLANS } from "@/config/plans";
 import { ApiError } from "@/lib/api";
 import type { PlanTier } from "@/types/domain";
 
-export type QuotaFeature = "practice" | "mock" | "writing" | "speaking" | "tutor" | "vocab_ai";
+export type QuotaFeature = "practice" | "mock" | "writing" | "speaking" | "tutor" | "voice" | "vocab_ai";
 
 function startOfUtcDay(): string {
   const d = new Date();
@@ -54,11 +54,23 @@ export async function usageFor(userId: string, feature: QuotaFeature): Promise<n
       return count ?? 0;
     }
     case "tutor": {
+      // Typed chat only; spoken turns have their own allowance.
       const { count } = await admin
         .from("tutor_messages")
-        .select("id", { count: "exact", head: true })
+        .select("id, tutor_conversations!inner(mode)", { count: "exact", head: true })
         .eq("user_id", userId)
         .eq("role", "user")
+        .eq("tutor_conversations.mode", "chat")
+        .gte("created_at", today);
+      return count ?? 0;
+    }
+    case "voice": {
+      const { count } = await admin
+        .from("tutor_messages")
+        .select("id, tutor_conversations!inner(mode)", { count: "exact", head: true })
+        .eq("user_id", userId)
+        .eq("role", "user")
+        .eq("tutor_conversations.mode", "voice")
         .gte("created_at", today);
       return count ?? 0;
     }
@@ -82,6 +94,7 @@ export function limitFor(plan: PlanTier, feature: QuotaFeature): number {
     writing: l.writingEvaluationsPerDay,
     speaking: l.speakingEvaluationsPerDay,
     tutor: l.tutorMessagesPerDay,
+    voice: l.atlasVoiceTurnsPerDay,
     vocab_ai: l.vocabularyAssistantPerDay,
   }[feature];
 }
@@ -92,6 +105,7 @@ const LABELS: Record<QuotaFeature, string> = {
   writing: "AI writing evaluations today",
   speaking: "AI speaking evaluations today",
   tutor: "tutor messages today",
+  voice: "Atlas Speak voice turns today",
   vocab_ai: "AI vocabulary and grammar explanations today",
 };
 
