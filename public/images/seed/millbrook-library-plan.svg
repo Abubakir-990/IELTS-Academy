@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Ground floor plan of Millbrook Community Library with locations labelled A to G">
+  <rect width="640" height="440" fill="#ffffff"/>
+  <!-- garden -->
+  <rect x="10" y="40" width="90" height="330" fill="#dff3e4" stroke="#7bbf8e"/>
+  <text x="55" y="210" font-size="14" fill="#2f6b3f" text-anchor="middle" transform="rotate(-90 55 210)">GARDEN</text>
+  <!-- building outline -->
+  <rect x="110" y="40" width="490" height="330" fill="#f8fafc" stroke="#101828" stroke-width="3"/>
+  <!-- garden door -->
+  <rect x="106" y="70" width="8" height="40" fill="#ffffff" stroke="#101828"/>
+  <text x="122" y="64" font-size="10" fill="#475467">garden door</text>
+  <!-- rooms -->
+  <rect x="110" y="40" width="150" height="120" fill="#eef0ff" stroke="#667085"/>
+  <rect x="110" y="215" width="150" height="155" fill="#eef0ff" stroke="#667085"/>
+  <rect x="285" y="40" width="140" height="80" fill="#eef0ff" stroke="#667085"/>
+  <rect x="300" y="150" width="110" height="80" fill="#eef0ff" stroke="#667085"/>
+  <rect x="450" y="40" width="150" height="110" fill="#eef0ff" stroke="#667085"/>
+  <rect x="510" y="170" width="90" height="200" fill="#eef0ff" stroke="#667085"/>
+  <rect x="155" y="165" width="70" height="40" fill="#eef0ff" stroke="#667085"/>
+  <!-- information desk -->
+  <rect x="300" y="262" width="110" height="34" rx="6" fill="#101828"/>
+  <text x="355" y="284" font-size="12" fill="#ffffff" text-anchor="middle">Information desk</text>
+  <!-- entrance -->
+  <rect x="320" y="364" width="70" height="12" fill="#ffffff" stroke="#101828"/>
+  <text x="355" y="398" font-size="14" font-weight="bold" fill="#101828" text-anchor="middle">MAIN ENTRANCE</text>
+  <path d="M355 425 L355 385 M347 393 L355 383 L363 393" stroke="#101828" stroke-width="2" fill="none"/>
+  <!-- labels -->
+  <g font-size="26" font-weight="bold" fill="#635bff" text-anchor="middle">
+    <text x="185" y="302">A</text>
+    <text x="185" y="110">B</text>
+    <text x="190" y="194" font-size="20">C</text>
+    <text x="355" y="198">D</text>
+    <text x="525" y="105">E</text>
+    <text x="555" y="280">F</text>
+    <text x="355" y="90">G</text>
+  </g>
+</svg>
