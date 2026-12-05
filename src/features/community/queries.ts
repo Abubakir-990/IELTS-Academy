@@ -43,7 +43,7 @@ export interface CommentItem {
 }
 
 const POST_COLS =
-  "id, user_id, category, title, body, result_band, result_track, result_month, skill, is_pinned, status, created_at, edited_at, profiles(full_name), community_reactions(count), community_comments(count)";
+  "id, user_id, category, title, body, result_band, result_track, result_month, skill, is_pinned, status, created_at, edited_at, profiles!community_posts_user_id_fkey(full_name), community_reactions(count), community_comments(count)";
 
 type Row = {
   id: string;
@@ -154,7 +154,7 @@ export async function getPost(id: string, viewer: { id: string; isAdmin: boolean
   const liked = await likedSet(viewer.id, [row.id]);
   const { data: comments } = await admin
     .from("community_comments")
-    .select("id, user_id, body, status, created_at, profiles(full_name)")
+    .select("id, user_id, body, status, created_at, profiles!community_comments_user_id_fkey(full_name)")
     .eq("post_id", id)
     .order("created_at")
     .limit(300);
