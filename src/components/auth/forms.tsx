@@ -11,6 +11,7 @@ import {
   resetPasswordAction,
   registerAction,
   resendVerificationAction,
+  verifyEmailCodeAction,
   type AuthState,
 } from "@/features/auth/actions";
 import { registerSchema, BAND_OPTIONS, type RegisterInput } from "@/lib/validations/auth";
@@ -184,6 +185,41 @@ export function ResetPasswordForm() {
   );
 }
 
+export function VerifyCodeForm({ email }: { email: string }) {
+  const [state, action, pending] = useActionState<AuthState, FormData>(verifyEmailCodeAction, {});
+  const fe = state.fieldErrors ?? {};
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      {state.error && <Alert variant="danger">{state.error}</Alert>}
+      {email ? (
+        <input type="hidden" name="email" value={email} />
+      ) : (
+        <Field label="Email" htmlFor="email" error={fe.email}>
+          <Input id="email" name="email" type="email" autoComplete="email" required aria-invalid={!!fe.email} />
+        </Field>
+      )}
+      <Field label="Verification code" htmlFor="code" error={fe.code ?? (email ? fe.email : undefined)}>
+        <Input
+          id="code"
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9 ]*"
+          maxLength={12}
+          placeholder="123456"
+          required
+          autoFocus
+          aria-invalid={!!fe.code}
+          className="text-center font-mono text-xl tracking-[0.4em]"
+        />
+      </Field>
+      <Button type="submit" className="w-full" loading={pending}>
+        Verify and continue
+      </Button>
+    </form>
+  );
+}
+
 export function ResendVerificationForm({ email }: { email: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(resendVerificationAction, {});
   return (
@@ -191,8 +227,8 @@ export function ResendVerificationForm({ email }: { email: string }) {
       {state.message && <Alert variant="success">{state.message}</Alert>}
       {state.error && <Alert variant="danger">{state.error}</Alert>}
       <input type="hidden" name="email" value={email} />
-      <Button type="submit" variant="secondary" className="w-full" loading={pending} disabled={!email}>
-        Resend verification email
+      <Button type="submit" variant="ghost" className="w-full" loading={pending} disabled={!email}>
+        Send a new code
       </Button>
     </form>
   );

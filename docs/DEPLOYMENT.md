@@ -23,7 +23,7 @@ This guide takes a fresh checkout to a production deployment. It takes about 30 
    - **URL Configuration:**
      - Set **Site URL** to `https://your-domain`.
      - Add `https://your-domain/auth/callback` to **Redirect URLs**. Add the `*.vercel.app` preview URL too if you use one.
-   - **Providers → Email:** keep **Confirm email** on.
+   - **Providers → Email → Confirm email:** the app works either way (see [Email verification](#email-verification)).
    - **Optional, Google sign-in:**
      1. Enable the Google provider with your Google OAuth client.
      2. In Google Cloud, add Supabase's callback URL to the client.
@@ -74,6 +74,29 @@ This guide takes a fresh checkout to a production deployment. It takes about 30 
 - [ ] A speaking session records audio. This needs HTTPS and microphone permission.
 - [ ] **Admin → Overview** shows no "configuration incomplete" warning.
 - [ ] Response headers include `Content-Security-Policy` and `Strict-Transport-Security`.
+
+## Email verification
+
+The app supports both modes and needs no code change to switch between them.
+
+**Off** (*Confirm email* disabled). Sign-up returns a session, so learners go straight to `/onboarding`. No email is sent. The downsides: anyone can register with an address they don't own, and password-reset emails to a mistyped address never arrive.
+
+**On, with a 6-digit code.** After sign-up, learners land on `/verify-email` and enter the code from the email. Signing in with an unconfirmed account also lands there, and "Send a new code" resends it. To turn it on:
+
+1. **Custom SMTP.** Supabase lets you edit email templates only with custom SMTP. Go to **Authentication → Emails → SMTP Settings**. With Gmail:
+   - Create an app password at <https://myaccount.google.com/apppasswords>. This needs 2-step verification.
+   - Host `smtp.gmail.com`, port `465`.
+   - Username: the Gmail address. Password: the app password.
+2. **Template.** In **Authentication → Emails → Confirm signup**, open the **Source** tab and put the code in the body:
+   ```html
+   <h2>IELTS Academy</h2>
+   <p>Your verification code:</p>
+   <p style="font-size:28px;font-weight:bold;letter-spacing:6px">{{ .Token }}</p>
+   <p>Enter it on the "Verify your email" page.</p>
+   ```
+   You can keep `{{ .ConfirmationURL }}` as well. The link still works through `/auth/callback`.
+3. **Switch on.** Turn **Confirm email** back on under **Authentication → Sign In / Providers → Email**.
+4. **Rate limits (optional).** Raise the email rate limit under **Authentication → Rate Limits**.
 
 ## Updating
 

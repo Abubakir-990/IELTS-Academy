@@ -27,6 +27,18 @@ test("login reports honestly when authentication isn't configured", async ({ pag
   await expect(page).toHaveURL(/\/login/);
 });
 
+test("verify-email takes a code and validates it", async ({ page }) => {
+  await page.goto("/verify-email?email=student%40example.com");
+  await expect(page.getByText("student@example.com")).toBeVisible();
+  const code = page.getByLabel("Verification code");
+  await code.fill("12ab");
+  await page.getByRole("button", { name: "Verify and continue" }).click();
+  // Without Supabase the action stops before validation; with it, the code is rejected. Either way: no redirect.
+  await expect(page.getByText(/not configured|Enter the code from the email/i).first()).toBeVisible();
+  await expect(page).toHaveURL(/\/verify-email/);
+  await expect(page.getByRole("button", { name: "Send a new code" })).toBeEnabled();
+});
+
 test("API routes reject anonymous requests", async ({ request }) => {
   expect((await request.post("/api/tutor/chat", { data: { message: "hi" } })).status()).toBe(401);
   expect((await request.post("/api/attempts", { data: {} })).status()).toBe(401);

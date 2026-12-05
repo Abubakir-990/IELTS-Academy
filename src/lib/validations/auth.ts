@@ -48,6 +48,15 @@ export const forgotPasswordSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address"),
 });
 
+/** One-time email code. Supabase sends 6 digits by default (configurable up to 10). */
+export const verifyCodeSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Enter a valid email address"),
+  code: z
+    .string()
+    .transform((v) => v.replace(/\s+/g, ""))
+    .refine((v) => /^\d{6,10}$/.test(v), "Enter the code from the email"),
+});
+
 export const resetPasswordSchema = z
   .object({ password: passwordSchema, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { message: "Passwords do not match", path: ["confirm"] });

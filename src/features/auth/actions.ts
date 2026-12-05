@@ -12,6 +12,7 @@ import {
   loginSchema,
   registerSchema,
   resetPasswordSchema,
+  verifyCodeSchema,
   type RegisterInput,
 } from "@/lib/validations/auth";
 
@@ -86,9 +87,8 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
-    if (/not confirmed/i.test(error.message)) {
-      return { error: "Please confirm your email address first. Check your inbox for the verification link." };
-    }
+    // Reached only with the correct password, so this reveals nothing to a guesser.
+    if (/not confirmed/i.test(error.message)) redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}&unconfirmed=1`);
     return { error: "Incorrect email or password." };
   }
   redirect(safeRedirectPath(String(formData.get("next") ?? ""), "/dashboard"));
@@ -151,5 +151,19 @@ export async function resendVerificationAction(_prev: AuthState, formData: FormD
     email: parsed.data.email,
     options: { emailRedirectTo: `${publicEnv.siteUrl}/auth/callback?next=/onboarding` },
   });
-  return { message: "Verification email sent. Please check your inbox (and spam folder)." };
+  return { message: "A new code is on its way. Check your inbox (and spam folder)." };
+}
+
+export async function verifyEmailCodeAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_CONFIGURED;
+  const parsed = verifyCodeSchema.safeParse({ email: formData.get("email") ?? "", code: formData.get("code") ?? "" });
+  if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error.issues) };
+  // Per-IP limit on top of Supabase's own per-project limits, so codes can't be brute-forced from here.
+  if (await authRateLimited("verify")) return { error: "Too many attempts. Please wait a few minutes." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.code, type: "email" });
+  if (error || !data.session) {
+    return { fieldErrors: { code: "This code is incorrect or has expired. Check the latest email or request a new code." } };
+  }
+  redirect("/onboarding");
 }
